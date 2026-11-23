@@ -10,3 +10,13 @@ data/
 models/
 results/
 runs/
+
+# C++ / CMake build e dependências FetchContent (TFLite, XNNPACK, Eigen, etc.)
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+
+# Artefatos locais de validação
+resultado_crop.jpg
