@@ -5,6 +5,7 @@ crop:
   shift: 0.1
 
 # Rótulos do nível 6 do DMD ("Driver actions"), escritos como na wiki do dataset.
+# Os crops do 3MDAD usam os mesmos nomes.
 # Os nomes no JSON podem ser outros: o build para com erro se aparecer um rótulo
 # que não está aqui.
 classes:
@@ -33,7 +34,8 @@ ignore:
 dataset:
   every_n_frames: 10
 
-# Por motorista. Com 37 motoristas dá 24/7/6, a mesma proporção do artigo do DMD.
+# Por motorista. Com 37 motoristas (DMD) dá 24/7/6, a mesma proporção do artigo do DMD;
+# com os 50 do 3MDAD, 32/10/8.
 split:
   seed: 0
   fractions:
@@ -48,4 +50,8 @@ train:
   finetune_epochs: 12
   finetune_lr: 1.0e-4
   weight_decay: 1.0e-4
+  # Pesos de classe = (1/n_classe)^power, com média 1 por exemplo. 1 é o "balanced";
+  # valores menores suavizam, 0 desliga. Com os rótulos revisados, 0 ganhou de 0.5 e 1
+  # na validação (macro-F1 0.678, 0.664 e 0.644).
+  class_weight_power: 0.0
   patience: 4

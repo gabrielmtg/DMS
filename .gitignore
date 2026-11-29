@@ -10,3 +10,6 @@ data/
 models/
 results/
 runs/
+
+# Crops prontos (3MDAD) e o .tar.gz deles; ficam fora do git como data/.
+dataset/
