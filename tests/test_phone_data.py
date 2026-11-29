@@ -13,6 +13,7 @@ from dms_train.phone_data import (
     macro_f1,
     make_splits,
     per_class_scores,
+    read_index,
     read_manifest,
     select_rows,
 )
@@ -111,3 +112,19 @@ def test_class_weights_balance_and_skip_missing_classes():
     assert weights[2] == 0
     assert weights[0] * 30 == pytest.approx(weights[1] * 10)
     assert (weights * counts).sum() / counts.sum() == pytest.approx(1.0)
+
+
+def test_class_weight_power_softens_the_balance():
+    counts = np.array([40, 10, 0])
+    assert class_weights(counts, power=0).tolist() == [1.0, 1.0, 0.0]
+    soft = class_weights(counts, power=0.5)
+    assert soft[1] / soft[0] == pytest.approx(2.0)
+    assert (soft * counts).sum() / counts.sum() == pytest.approx(1.0)
+    assert np.allclose(class_weights(counts, power=1.0), class_weights(counts))
+
+
+def test_read_index_reads_another_file_in_the_folder(tmp_path):
+    for name, crop in (("index.csv", "a.png"), ("index_clean.csv", "b.png")):
+        (tmp_path / name).write_text(f"crop,class\n{crop},normal\n")
+    assert read_index(tmp_path)[0]["crop"] == "a.png"
+    assert read_index(tmp_path, "index_clean.csv")[0]["crop"] == "b.png"

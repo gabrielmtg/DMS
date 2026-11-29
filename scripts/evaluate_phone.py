@@ -25,12 +25,15 @@ def main() -> None:
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--split", default="val", choices=("val", "test"))
     parser.add_argument("--splits", type=Path, help="padrão: <data>/splits.json")
+    parser.add_argument(
+        "--index", default="index.csv", help="índice dentro de <data>, ex.: index_clean.csv da revisão"
+    )
     parser.add_argument("--out", type=Path, help="salva o relatório em JSON")
     args = parser.parse_args()
 
     names = json.loads(args.model.with_suffix(".json").read_text())["classes"]
     splits = json.loads((args.splits or args.data / "splits.json").read_text())
-    rows = rows_for_split(read_index(args.data), splits, args.split)
+    rows = rows_for_split(read_index(args.data, args.index), splits, args.split)
     if not rows:
         raise SystemExit(f"nenhum crop no split {args.split}")
     stray = {row["class"] for row in rows} - set(names)
@@ -61,6 +64,7 @@ def main() -> None:
         report = {
             "model": str(args.model),
             "split": args.split,
+            "index": args.index,
             "crops": len(rows),
             "macro_f1": macro_f1(cm),
             "per_class": {

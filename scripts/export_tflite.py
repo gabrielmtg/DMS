@@ -33,8 +33,9 @@ def load_samples(meta: dict, input_size: int, count: int = 32) -> list[np.ndarra
     samples = [rng.uniform(0, 255, (1, input_size, input_size, 3)).astype(np.float32) for _ in range(8)]
     samples += [np.full((1, input_size, input_size, 3), v, np.float32) for v in (0, 255)]
     data, splits = Path(meta["data"]), Path(meta["splits"])
-    if (data / "index.csv").exists() and splits.exists():
-        rows = rows_for_split(read_index(data), json.loads(splits.read_text()), "val")
+    index = meta.get("index", "index.csv")
+    if (data / index).exists() and splits.exists():
+        rows = rows_for_split(read_index(data, index), json.loads(splits.read_text()), "val")
         for row in rows[:count]:
             rgb = cv2.cvtColor(cv2.imread(str(data / row["crop"])), cv2.COLOR_BGR2RGB)
             samples.append(rgb[None].astype(np.float32))

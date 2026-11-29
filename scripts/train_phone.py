@@ -88,6 +88,12 @@ def main() -> None:
     parser.add_argument("--data", required=True, type=Path, help="saída do build")
     parser.add_argument("--config", default="configs/phone.yaml")
     parser.add_argument("--splits", type=Path, help="padrão: <data>/splits.json")
+    parser.add_argument(
+        "--index", default="index.csv", help="índice dentro de <data>, ex.: index_clean.csv da revisão"
+    )
+    parser.add_argument(
+        "--class-weight-power", type=float, help="padrão: train.class_weight_power do config (1 = balanced)"
+    )
     parser.add_argument("--out", default="runs/phone", type=Path)
     parser.add_argument("--head-epochs", type=int)
     parser.add_argument("--finetune-epochs", type=int)
@@ -104,14 +110,16 @@ def main() -> None:
     if build["input_size"] != cfg["input_size"]:
         raise SystemExit("input_size do build difere da configuração; rode o build de novo")
     names = class_names(cfg)
-    rows = read_index(args.data)
+    rows = read_index(args.data, args.index)
     stray = {row["class"] for row in rows} - set(names)
     if stray:
         raise SystemExit(f"classes do índice fora de {args.config}: {sorted(stray)}; rode o build de novo")
 
     splits_path = args.splits or args.data / "splits.json"
     try:
-        splits = load_or_make_splits(splits_path, [row["subject"] for row in rows], cfg["split"])
+        # O split sai do índice completo: um índice filtrado pode ter perdido algum motorista.
+        all_subjects = [row["subject"] for row in read_index(args.data)]
+        splits = load_or_make_splits(splits_path, all_subjects, cfg["split"])
     except ValueError as error:
         raise SystemExit(str(error))
     train_rows = rows_for_split(rows, splits, "train")
@@ -129,7 +137,11 @@ def main() -> None:
     train_loader = make_loader(train_rows, args.data, names, train_transform(), batch, True, workers)
     val_loader = make_loader(val_rows, args.data, names, eval_transform(), batch, False, workers)
     model = PhoneNet(len(names), pretrained=not args.no_pretrained)
-    weights = torch.tensor(class_weights(counts), dtype=torch.float32)
+    power = args.class_weight_power
+    if power is None:
+        power = train_cfg.get("class_weight_power", 1.0)
+    weights = torch.tensor(class_weights(counts, power), dtype=torch.float32)
+    print(f"pesos de classe (power {power}): {dict(zip(names, weights.numpy().round(3).tolist()))}")
     criterion = nn.CrossEntropyLoss(weight=weights)
 
     run_dir = args.out / datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -182,6 +194,8 @@ def main() -> None:
         "best": best,
         "train_counts": dict(zip(names, counts)),
         "data": str(args.data),
+        "index": args.index,
+        "class_weight_power": power,
         "splits": str(splits_path),
         "commit": git_commit(),
         "created": datetime.now().isoformat(timespec="seconds"),

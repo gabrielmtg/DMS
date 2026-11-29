@@ -94,8 +94,9 @@ def load_or_make_splits(path, subjects, split_cfg: dict) -> dict[str, list[str]]
     return splits
 
 
-def read_index(data_dir) -> list[dict]:
-    with open(Path(data_dir) / "index.csv", newline="") as f:
+def read_index(data_dir, name: str = "index.csv") -> list[dict]:
+    """`name` permite ler outro índice da mesma pasta, como o index_clean.csv da revisão."""
+    with open(Path(data_dir) / name, newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -129,12 +130,16 @@ def macro_f1(cm: np.ndarray) -> float:
     return float(scores["f1"][present].mean()) if present.any() else 0.0
 
 
-def class_weights(counts) -> np.ndarray:
-    """Inverso da frequência, com peso médio 1 por exemplo (o "balanced" do scikit-learn)."""
+def class_weights(counts, power: float = 1.0) -> np.ndarray:
+    """Inverso da frequência elevado a `power`, com peso médio 1 por exemplo.
+
+    power=1 é o "balanced" do scikit-learn; 0.5 é mais suave; 0 deixa todos os pesos em 1.
+    """
     counts = np.asarray(counts, np.float64)
     weights = np.zeros_like(counts)
     present = counts > 0
-    weights[present] = counts.sum() / (present.sum() * counts[present])
+    weights[present] = (1.0 / counts[present]) ** power
+    weights *= counts.sum() / (weights * counts).sum()
     return weights
 
 
