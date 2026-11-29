@@ -1,0 +1,92 @@
+{
+  "model": "phone_classifier.tflite",
+  "classes": [
+    "normal",
+    "phone_call",
+    "drinking",
+    "hair_makeup"
+  ],
+  "input": {
+    "shape": [
+      1,
+      160,
+      160,
+      3
+    ],
+    "dtype": "float32",
+    "layout": "NHWC",
+    "color": "RGB",
+    "range": [
+      0,
+      255
+    ],
+    "normalization": "dentro do grafo"
+  },
+  "output": {
+    "shape": [
+      1,
+      4
+    ],
+    "dtype": "float32",
+    "activation": "softmax"
+  },
+  "crop": {
+    "scale": 2.2,
+    "shift": 0.1,
+    "size": 160,
+    "s": "maior lado da caixa dos 478 landmarks, em pixels",
+    "cx, cy": "centro da caixa dos landmarks",
+    "left": "floor(cx - scale*s/2 + 0.5)",
+    "top": "floor(cy + shift*s - scale*s/2 + 0.5)",
+    "side": "floor(scale*s + 0.5)",
+    "math": "double",
+    "border": "preto (0)",
+    "interpolation": "INTER_AREA",
+    "reference": "src/dms/crop.py",
+    "golden": "tests/golden/crop/"
+  },
+  "validation": {
+    "macro_f1": 0.6784152972474558,
+    "phase": "fine-tune",
+    "epoch": 8,
+    "confusion": [
+      [
+        375,
+        29,
+        27,
+        17
+      ],
+      [
+        8,
+        242,
+        25,
+        14
+      ],
+      [
+        12,
+        7,
+        52,
+        16
+      ],
+      [
+        10,
+        3,
+        2,
+        25
+      ]
+    ],
+    "per_class_f1": {
+      "normal": 0.8792,
+      "phone_call": 0.8491,
+      "drinking": 0.5389,
+      "hair_makeup": 0.4464
+    }
+  },
+  "checks": {
+    "max_diff_vs_pytorch": 2.0742416381835938e-05,
+    "transpose_ops": 0
+  },
+  "run": "runs/phone/20261128-103659",
+  "commit": "5990342-dirty",
+  "exported": "2026-11-28T10:41:09"
+}

@@ -7,7 +7,7 @@ __pycache__/
 
 # Licença do DMD não permite redistribuir; modelos são baixados.
 data/
-models/
+#models/
 results/
 runs/
 
