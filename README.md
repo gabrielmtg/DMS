@@ -16,6 +16,7 @@ Os scripts de `bin/` automatizam a instalação e as execuções mais comuns. Ro
 | `bin/test.sh` | Roda os testes em cada ambiente que existir; argumentos vão para o pytest |
 | `bin/benchmark.sh <vídeo>` | Gate 1: mede na taxa-alvo e na vazão máxima |
 | `bin/train_phone.sh <manifesto>` | Do manifesto ao `.tflite`: crops, treino, exportação e avaliação |
+| `bin/demo_phone.sh [câmera ou vídeo]` | Teste ao vivo do modelo de celular no notebook, com webcam ou vídeo |
 
 Os setups podem rodar de novo para atualizar as dependências.
 
@@ -76,6 +77,19 @@ Para rodar uma etapa só:
 - **Build:** mostra, por classe, quantos quadros ficaram sem rosto. Se a taxa for alta em `phone_call`, a mão está escondendo o rosto, e o runtime vai sofrer do mesmo jeito.
 - **Split:** é por motorista e fica salvo em `data/phone/splits.json`. Use o mesmo arquivo em todos os modelos; o conjunto de teste é para a avaliação final, uma vez só.
 - **Exportação:** só grava o modelo se o `.tflite` passar nas verificações (formato, ops nativas e mesma saída que o PyTorch).
+
+### Teste ao vivo no notebook
+
+Antes de mandar um modelo para a Pi, confira-o com uma webcam ou um vídeo:
+
+```bash
+bin/demo_phone.sh 0                 # índice da câmera; um caminho de vídeo também serve
+bin/demo_phone.sh 0 --duration 20   # para sozinho e imprime quanto cada classe foi prevista
+```
+
+A janela mostra o quadro com a caixa do crop, o crop que o modelo recebe e as probabilidades, as do quadro atual e a média dos últimos 10 (`--smooth`). O crop vem do `.json` do modelo, como no runtime. A tecla `s` salva o quadro, o crop e as probabilidades em `runs/demo/`, para guardar os erros; `q` ou `Esc` sai. Roda no `.venv-train`, que é o ambiente com o LiteRT em Python.
+
+Para achar o índice da câmera, veja `cat /sys/class/video4linux/video*/name`: o número de `videoN` é o índice, e cada câmera costuma aparecer duas vezes (use a primeira).
 
 ### Entrada: manifesto
 
