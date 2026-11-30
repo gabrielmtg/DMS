@@ -7,16 +7,14 @@
 #ifdef __linux__
 #include <pthread.h>
 #include <sched.h>
+#include <unistd.h>
 #endif
 
-// Fixa o processo/thread principal nos Cores 1, 2 e 3 (ideal para RPi4 / BCM2711)
-// Deixa o Core 0 livre para interrupções do SO e driver V4L2/USB da câmera
 void set_realtime_cpu_affinity() {
 #ifdef __linux__
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
 
-    // Verifica quantos cores existem antes de setar (segurança para rodar no PC ou RPi4)
     long num_cores = sysconf(_SC_NPROCESSORS_ONLN);
     if (num_cores >= 4) {
         CPU_SET(1, &cpuset);
@@ -35,19 +33,18 @@ void set_realtime_cpu_affinity() {
 
 void print_usage(const char* prog_name) {
     std::cout << "Uso: " << prog_name << " --model <caminho.tflite> [opcoes]\n\n"
-              << "Opcoes obrigatorias:\n"
-              << "  --model <path>      Caminho para o modelo .tflite\n\n"
-              << "Fonte de video (escolha uma, padrao: --cam 0):\n"
+              << "  --model <path>      Caminho para o classificador .tflite (ex: models/phone_classifier.tflite)\n"
+              << "  --detector <path>   Caminho para o face_detector.tflite (padrao: models/face_detector.tflite)\n"
+              << "  --landmarks <path>  Caminho para o face_landmarks_detector.tflite (padrao: models/face_landmarks_detector.tflite)\n"
               << "  --cam <index>       Indice da camera V4L2 (ex: 0)\n"
-              << "  --video <path>      Caminho para arquivo de video (.mp4, .avi)\n\n"
-              << "Parametros geometricos do crop (ajustaveis conforme treino):\n"
+              << "  --video <path>      Caminho para arquivo de video (.mp4, .avi)\n"
               << "  --scale <float>     Fator de escala do quadrado (padrao: 2.2)\n"
-              << "  --shift-y <float>   Deslocamento vertical relativo (padrao: 0.1)\n\n"
-              << "Parametros de execucao e alerta:\n"
+              << "  --shift-y <float>   Deslocamento vertical relativo (padrao: 0.1)\n"
               << "  --threads <int>     Threads do delegate XNNPACK (padrao: 3)\n"
-              << "  --window <int>      Tamanho da janela de suavizacao temporal (padrao: 5)\n"
+              << "  --window <int>      Tamanho da janela temporal (padrao: 5)\n"
               << "  --thresh <float>    Threshold de confianca para alerta (padrao: 0.75)\n"
-              << "  --safe-idx <int>    Indice da classe 'direcao segura' (padrao: 0)\n";
+              << "  --safe-idx <int>    Indice da classe 'direcao segura' (padrao: 0)\n"
+              << "  --stream            Ativa preview MJPEG via HTTP na porta 8080\n";
 }
 
 int main(int argc, char** argv) {
@@ -61,7 +58,6 @@ int main(int argc, char** argv) {
     bool is_camera = true;
     PipelineConfig cfg;
 
-    // Parse manual e direto dos argumentos de linha de comando
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--help" || arg == "-h") {
@@ -69,6 +65,10 @@ int main(int argc, char** argv) {
             return 0;
         } else if (arg == "--model" && i + 1 < argc) {
             model_path = argv[++i];
+        } else if (arg == "--detector" && i + 1 < argc) {
+            cfg.detector_model_path = argv[++i];
+        } else if (arg == "--landmarks" && i + 1 < argc) {
+            cfg.landmarks_model_path = argv[++i];
         } else if (arg == "--cam" && i + 1 < argc) {
             source = argv[++i];
             is_camera = true;
@@ -87,9 +87,10 @@ int main(int argc, char** argv) {
             cfg.alert_threshold = std::stof(argv[++i]);
         } else if (arg == "--safe-idx" && i + 1 < argc) {
             cfg.safe_class_index = std::stoi(argv[++i]);
+        } else if (arg == "--stream") {
+            cfg.enable_stream = true;
         } else {
-            std::cerr << "Argumento desconhecido ou incompleto: " << arg << "\n";
-            print_usage(argv[0]);
+            std::cerr << "Argumento desconhecido: " << arg << "\n";
             return 1;
         }
     }
@@ -99,24 +100,14 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    // 1. Aplica isolamento de CPU antes de instanciar o pool de threads do XNNPACK
     set_realtime_cpu_affinity();
 
-    // 2. Inicializa o pipeline e aloca tensores
     DriverMonitoringPipeline pipeline(cfg);
-    std::cout << "[Pipeline] Carregando modelo: " << model_path 
-              << " (scale=" << cfg.crop_cfg.scale 
-              << ", shift_y=" << cfg.crop_cfg.shift_y 
-              << ", threads=" << cfg.num_threads << ")\n";
-
     if (!pipeline.init(model_path)) {
-        std::cerr << "[Erro] Falha critica ao inicializar o pipeline.\n";
+        std::cerr << "[Erro] Falha ao inicializar o pipeline.\n";
         return 1;
     }
 
-    // 3. Inicia o loop de captura e inferencia em tempo real
-    std::cout << "[Pipeline] Iniciando execucao na fonte: " << source << "\n";
     pipeline.run_video_loop(source, is_camera);
-
     return 0;
 }

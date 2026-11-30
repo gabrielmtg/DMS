@@ -4,10 +4,9 @@ project(DriverMonitoringPipeline CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Otimizações de CPU (no RPi4 depois trocamos -march=native por -mcpu=cortex-a72)
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -march=native")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -mcpu=cortex-a72")
 
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
+find_package(Threads REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio)
 
 include(FetchContent)
@@ -27,20 +26,22 @@ FetchContent_MakeAvailable(tensorflow)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-# Biblioteca principal (agora com preprocessor + engine)
 add_library(core_pipeline
     src/preprocessor.cpp
     src/engine.cpp
+    src/pipeline.cpp src/face_tracker.cpp
 )
 target_link_libraries(core_pipeline PUBLIC
     ${OpenCV_LIBS}
     tensorflow-lite
+    Threads::Threads
 )
 
-# Teste 1: Só o crop
+add_executable(dms_app src/main.cpp)
+target_link_libraries(dms_app PRIVATE core_pipeline)
+
 add_executable(test_crop tests/test_crop.cpp)
 target_link_libraries(test_crop PRIVATE core_pipeline)
 
-# Teste 2: Pipeline completo (Crop + Inferência + Benchmark)
 add_executable(test_engine tests/test_engine.cpp)
 target_link_libraries(test_engine PRIVATE core_pipeline)
