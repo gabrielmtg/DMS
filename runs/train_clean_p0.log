@@ -1,0 +1,38 @@
+motoristas: train 32, val 10, test 8
+exemplos de treino: {'normal': 1480, 'phone_call': 811, 'drinking': 308, 'hair_makeup': 106}  validação: 864
+pesos de classe (power 0.0): {'normal': 1.0, 'phone_call': 1.0, 'drinking': 1.0, 'hair_makeup': 1.0}
+[cabeça 1/3] loss 0.8304  val loss 0.8511  val macro-F1 0.468  (10 s)
+[cabeça 2/3] loss 0.5851  val loss 0.7144  val macro-F1 0.511  (8 s)
+[cabeça 3/3] loss 0.4913  val loss 0.7211  val macro-F1 0.507  (9 s)
+[fine-tune 1/12] loss 0.4318  val loss 0.5668  val macro-F1 0.639  (16 s)
+[fine-tune 2/12] loss 0.3130  val loss 0.6570  val macro-F1 0.614  (16 s)
+[fine-tune 3/12] loss 0.2485  val loss 0.5724  val macro-F1 0.662  (17 s)
+[fine-tune 4/12] loss 0.1992  val loss 0.6342  val macro-F1 0.647  (16 s)
+[fine-tune 5/12] loss 0.1595  val loss 0.5877  val macro-F1 0.662  (17 s)
+[fine-tune 6/12] loss 0.1445  val loss 0.5741  val macro-F1 0.674  (16 s)
+[fine-tune 7/12] loss 0.1219  val loss 0.6589  val macro-F1 0.652  (17 s)
+[fine-tune 8/12] loss 0.1014  val loss 0.6238  val macro-F1 0.678  (16 s)
+[fine-tune 9/12] loss 0.0979  val loss 0.6432  val macro-F1 0.673  (16 s)
+[fine-tune 10/12] loss 0.0871  val loss 0.6853  val macro-F1 0.662  (16 s)
+[fine-tune 11/12] loss 0.0921  val loss 0.6897  val macro-F1 0.669  (17 s)
+[fine-tune 12/12] loss 0.0923  val loss 0.6702  val macro-F1 0.666  (17 s)
+sem melhora em 4 épocas, encerrando a fase
+
+melhor: fine-tune época 8
+
+classe         precisão  recall      F1  exemplos
+normal            0.926   0.837   0.879       448
+phone_call        0.861   0.837   0.849       289
+drinking          0.491   0.598   0.539        87
+hair_makeup       0.347   0.625   0.446        40
+
+macro-F1: 0.678
+
+confusão (linha = verdade, coluna = previsto):
+                   normal  phone_call    drinking  hair_makeu
+normal                375          29          27          17
+phone_call              8         242          25          14
+drinking               12           7          52          16
+hair_makeup            10           3           2          25
+
+modelo em runs/phone/20261128-103659/best.pt

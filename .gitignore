@@ -9,7 +9,7 @@ __pycache__/
 data/
 #models/
 results/
-runs/
+#runs/
 
 # Crops prontos (3MDAD) e o .tar.gz deles; ficam fora do git como data/.
 dataset/

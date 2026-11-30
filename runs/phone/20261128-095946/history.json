@@ -1,0 +1,100 @@
+[
+  {
+    "phase": "cabe\u00e7a",
+    "epoch": 1,
+    "train_loss": 1.2212486891179815,
+    "val_loss": 1.2486537762529457,
+    "val_macro_f1": 0.39455459954042277
+  },
+  {
+    "phase": "cabe\u00e7a",
+    "epoch": 2,
+    "train_loss": 1.0009167311565688,
+    "val_loss": 1.2176673823546762,
+    "val_macro_f1": 0.4288801876590742
+  },
+  {
+    "phase": "cabe\u00e7a",
+    "epoch": 3,
+    "train_loss": 0.9064429785072528,
+    "val_loss": 1.1898415131573201,
+    "val_macro_f1": 0.432495966381844
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 1,
+    "train_loss": 0.8250576014715852,
+    "val_loss": 1.1197616028474537,
+    "val_macro_f1": 0.4857639165763242
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 2,
+    "train_loss": 0.6862873673309345,
+    "val_loss": 1.1490513963489035,
+    "val_macro_f1": 0.48072226274107344
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 3,
+    "train_loss": 0.6056778706348814,
+    "val_loss": 1.0608680211242312,
+    "val_macro_f1": 0.5197503951699928
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 4,
+    "train_loss": 0.5266686003591368,
+    "val_loss": 1.0556573957124344,
+    "val_macro_f1": 0.5297649947972884
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 5,
+    "train_loss": 0.45953565088665804,
+    "val_loss": 1.1069536749089117,
+    "val_macro_f1": 0.544558096998718
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 6,
+    "train_loss": 0.41282213311303007,
+    "val_loss": 1.135543686704095,
+    "val_macro_f1": 0.5467595371092924
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 7,
+    "train_loss": 0.37767993716529635,
+    "val_loss": 1.1731527983122962,
+    "val_macro_f1": 0.5577783575658223
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 8,
+    "train_loss": 0.35627643272446846,
+    "val_loss": 1.1725185087787258,
+    "val_macro_f1": 0.5526566531389923
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 9,
+    "train_loss": 0.3298249484680903,
+    "val_loss": 1.207072182497283,
+    "val_macro_f1": 0.5511974331605128
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 10,
+    "train_loss": 0.3189719468233603,
+    "val_loss": 1.1864167027758865,
+    "val_macro_f1": 0.5570989183084935
+  },
+  {
+    "phase": "fine-tune",
+    "epoch": 11,
+    "train_loss": 0.3067520048822889,
+    "val_loss": 1.1896521904037194,
+    "val_macro_f1": 0.5506213446034824
+  }
+]

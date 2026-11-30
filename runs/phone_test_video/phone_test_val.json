@@ -1,0 +1,104 @@
+{
+  "video": "phone_test_val.mp4",
+  "width": 640,
+  "height": 480,
+  "fps": 10,
+  "hold": 3,
+  "frames": 2592,
+  "crops": 864,
+  "split": "val",
+  "index": "index_clean.csv",
+  "subjects": [
+    "S2",
+    "S4",
+    "S7",
+    "S9",
+    "S14",
+    "S16",
+    "S28",
+    "S30",
+    "S40",
+    "S44"
+  ],
+  "class_counts": {
+    "normal": 448,
+    "phone_call": 289,
+    "drinking": 87,
+    "hair_makeup": 40
+  },
+  "model": "models/phone_classifier.tflite",
+  "model_sha256": "a511c9a93c0ac5dfabe36a1bf93b2a49a3ab5e986e891afd67f9ffd220ee6495",
+  "reference": {
+    "no_face": 0.0174,
+    "macro_f1": 0.6739,
+    "accuracy": 0.8147,
+    "per_class_f1": {
+      "normal": 0.8825,
+      "phone_call": 0.8616,
+      "drinking": 0.5688,
+      "hair_makeup": 0.3827
+    },
+    "confusion": [
+      [
+        1123,
+        97,
+        67,
+        45
+      ],
+      [
+        22,
+        744,
+        62,
+        27
+      ],
+      [
+        32,
+        21,
+        155,
+        40
+      ],
+      [
+        36,
+        10,
+        13,
+        53
+      ]
+    ]
+  },
+  "direct_on_crops": {
+    "macro_f1": 0.6784,
+    "accuracy": 0.8032,
+    "per_class_f1": {
+      "normal": 0.8792,
+      "phone_call": 0.8491,
+      "drinking": 0.5389,
+      "hair_makeup": 0.4464
+    },
+    "confusion": [
+      [
+        375,
+        29,
+        27,
+        17
+      ],
+      [
+        8,
+        242,
+        25,
+        14
+      ],
+      [
+        12,
+        7,
+        52,
+        16
+      ],
+      [
+        10,
+        3,
+        2,
+        25
+      ]
+    ]
+  }
+}

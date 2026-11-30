@@ -91,6 +91,26 @@ A janela mostra o quadro com a caixa do crop, o crop que o modelo recebe e as pr
 
 Para achar o índice da câmera, veja `cat /sys/class/video4linux/video*/name`: o número de `videoN` é o índice, e cada câmera costuma aparecer duas vezes (use a primeira).
 
+### Vídeo de teste para o runtime
+
+Para testar o runtime sem câmera, monte um vídeo com os crops da validação:
+
+```bash
+.venv-train/bin/python scripts/make_phone_test_video.py --data dataset/data/phone
+```
+
+Cada crop é ampliado para 480×480 e centrado num quadro preto de 640×480, sem nada desenhado. Fica 3 quadros na tela, a 10 FPS. O runtime acha o rosto de novo e refaz um crop quase igual ao original. Precisa do `ffmpeg` (`sudo apt install ffmpeg` ou `.venv-train/bin/pip install imageio-ffmpeg`).
+
+Em `runs/phone_test_video/` saem três arquivos:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `.mp4` | O vídeo (H.264) |
+| `.csv` | Uma linha por quadro: rótulo (`class`), caixa do crop (`left`, `top`, `side`), probabilidades e classe prevista pela referência em Python, que lê o próprio `.mp4` |
+| `.json` | Resumo: macro-F1 e taxa sem rosto da referência, o mesmo modelo direto nos crops e o sha256 do modelo |
+
+Compare o runtime com o **resumo**, não quadro a quadro. Mesmo com a imagem parada, o tracking do FaceLandmarker mexe a caixa alguns pixels de um quadro para o outro, e a classe prevista muda em cerca de 5% dos crops. Erro de contrato (BGR no lugar de RGB, dividir por 255, crop errado) aparece como uma queda grande no macro-F1. O vídeo usa crops do 3MDAD: não suba para o git nem publique.
+
 ### Entrada: manifesto
 
 CSV com as colunas `video,frame,label,subject`, uma linha por quadro:

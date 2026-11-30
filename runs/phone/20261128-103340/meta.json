@@ -1,0 +1,63 @@
+{
+  "classes": [
+    "normal",
+    "phone_call",
+    "drinking",
+    "hair_makeup"
+  ],
+  "input_size": 160,
+  "crop": {
+    "scale": 2.2,
+    "shift": 0.1
+  },
+  "pretrained": true,
+  "best": {
+    "macro_f1": 0.6637455938628618,
+    "phase": "fine-tune",
+    "epoch": 6,
+    "confusion": [
+      [
+        352,
+        47,
+        30,
+        19
+      ],
+      [
+        6,
+        242,
+        25,
+        16
+      ],
+      [
+        11,
+        8,
+        54,
+        14
+      ],
+      [
+        8,
+        4,
+        3,
+        25
+      ]
+    ],
+    "per_class_f1": {
+      "normal": 0.8533,
+      "phone_call": 0.8203,
+      "drinking": 0.5427,
+      "hair_makeup": 0.4386
+    }
+  },
+  "train_counts": {
+    "normal": 1480,
+    "phone_call": 811,
+    "drinking": 308,
+    "hair_makeup": 106
+  },
+  "data": "dataset/data/phone",
+  "index": "index_clean.csv",
+  "class_weight_power": 0.5,
+  "splits": "dataset/data/phone/splits.json",
+  "commit": "5990342-dirty",
+  "created": "2026-11-28T10:36:54"
+}
