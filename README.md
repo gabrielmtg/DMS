@@ -117,16 +117,16 @@ cmake --build . -j$(nproc)
 
 ```bash
 # 1. Pipeline completo em tempo real com câmera USB/CSI (V4L2)
-./build/driver_monitor --model models/phone_classifier.tflite --cam 0
+./build/dms_app --model models/phone_classifier.tflite --cam 0
 
 # 2. Pipeline completo sobre arquivo de vídeo gravado
-./build/driver_monitor --model models/phone_classifier.tflite --video teste.mp4
+./build/dms_app --model models/phone_classifier.tflite --video teste.mp4
 
 # 3. Rodando em modo headless no Raspberry Pi com preview MJPEG via rede
-./build/driver_monitor --model models/phone_classifier.tflite --cam 0 --stream
+./build/dms_app --model models/phone_classifier.tflite --cam 0 --stream
 
 # 4. Ajustando hiperparâmetros de crop e limiar de alerta
-./build/driver_monitor --model models/phone_classifier.tflite --video teste.mp4 \
+./build/dms_app --model models/phone_classifier.tflite --video teste.mp4 \
     --scale 2.2 --shift-y 0.1 --window 5 --thresh 0.75 --safe-idx 0 --stream
 ```
 
